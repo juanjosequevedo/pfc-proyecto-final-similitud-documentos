@@ -307,4 +307,62 @@ class PruebasPropiasSimilitudPar extends AnyFunSuite {
 
   // DetectarConIndicePar -------------------------------------------------------------------
 
+  test("detectarConIndicePar: corpus vacío y documentos más cortos que k dan ranking vacío"){
+    val vacio: Corpus = Vector.empty
+    val cortos: Corpus = Vector(
+      ("a0", Vector("hola", "mundo")),
+      ("a1", Vector("hola", "mundo"))
+    )
+
+    assert(detectarConIndicePar(vacio, 3, 0.1, 5, 1).isEmpty)
+    assert(detectarConIndicePar(cortos, 3, 0.1, 5, 2) == detectarConIndice(cortos, 3, 0.1, 5))
+
+  }
+
+  test("detectarConIndicePar: incluye similitudes iguales al umbral y descarta las menores"){
+    val c: Corpus = Vector(
+      ("d0", Vector("cielo", "azul")),
+      ("d1", Vector("cielo", "azul", "claro")),
+      ("d2", Vector("mar", "tranquilo"))
+    )
+
+    assert(detectarConIndicePar(c, 2, 0.5, 5, 1) == Vector((0, 1, 0.5)))
+    assert(detectarConIndicePar(c, 2, 0.6, 5, 1).isEmpty)
+  }
+
+  test("detectarConIndicePar: ordena el ranking de mayor a menor y respeta el tope p"){
+    val c: Corpus = Vector(
+      ("d0", Vector("sol", "luna", "rio")),
+      ("d1", Vector("sol", "luna", "mar")),
+      ("d2", Vector("sol", "luna", "mar"))
+    )
+
+    val esperado: Vector[Medicion] = Vector((1, 2, 1.0), (0, 1, 1.0 / 3.0))
+
+    assert(detectarConIndicePar(c, 2, 0.3, 2, 1) == esperado)
+    assert(detectarConIndicePar(c, 2, 0.3, 1, 1) == Vector((1, 2, 1.0)))
+  }
+
+  test("detectarConIndicePar: coincide con detectarConIndice y detectarDirecto con distintos cortes"){
+    val c: Corpus = Vector(
+      ("d0", Vector("el", "gato", "duerme", "en","el", "sofa")),
+      ("d1", Vector("el", "gato", "duerme", "en","la", "alfombra")),
+      ("d2", Vector("la", "lluvia", "moja", "el", "parque")),
+      ("d3", Vector("el", "gato", "duerme", "en", "el", "sofa"))
+    )
+
+    val esperado = detectarConIndice(c, 3, 0.2, 5)
+
+    assert(detectarConIndicePar(c, 3, 0.2, 5, 1) == esperado)
+    assert(detectarConIndicePar(c, 3, 0.2, 5, 100) == esperado)
+    assert(detectarConIndicePar(c, 3, 0.2, 5, 2) == detectarDirecto(c, 3, 0.2, 5))
+  }
+
+  test("detectarConIndicePar: corpus con copias parciales conocidas (corpusConCopias)"){
+    val cCopias: Corpus = corpusConCopias(12, 30, 15, 3, 0.8)
+    val esperado = detectarConIndice(cCopias, 3, 0.4, 5)
+
+    assert(detectarConIndicePar(cCopias, 3, 0.4, 5, 2) == esperado)
+    assert(detectarConIndicePar(cCopias, 3, 0.4, 5, 16) == esperado)
+  }
 }
