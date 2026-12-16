@@ -14,6 +14,8 @@ import proyecto.SimilitudPar._
 @RunWith(classOf[JUnitRunner])
 class PruebasPropiasSimilitudPar extends AnyFunSuite {
 
+  // HuellasPar  ----------------------------------------------------------------
+
   test("huellasPar: Corpus de longitud impar con textos largos y repetitivos") {
     val corpusImpar: Corpus = Vector(
       ("docA", Vector("scala", "usa", "listas", "inmutables", "y", "funciones", "puras", "para", "evitar", "efectos")),
@@ -58,6 +60,8 @@ class PruebasPropiasSimilitudPar extends AnyFunSuite {
     )
     assert(huellasPar(corpusUnico, 3) == huellas(corpusUnico, 3))
   }
+
+  // SimilitudesPar ----------------------------------------------------------------
 
   test("similitudesPar: Similitudes variadas (0.0, parciales e idénticas) con corte = 2") {
     val docs: Corpus = Vector(
@@ -115,6 +119,8 @@ class PruebasPropiasSimilitudPar extends AnyFunSuite {
     val ps = parejas(docs.length)
     assert(similitudesPar(hs, ps, 3) == similitudes(hs, ps))
   }
+
+  // Fusionar --------------------------------------------------------------------
 
   test("fusionar: Múltiples fragmentos compartidos y disjuntos simultáneamente") {
     val f1: Fragmento = Vector("programacion", "funcional", "pura")
@@ -187,5 +193,118 @@ class PruebasPropiasSimilitudPar extends AnyFunSuite {
     )
     assert(fusionar(primero, segundo) == esperado)
   }
+
+  // IndiceInvertidoPar -------------------------------------------------------------------
+
+  test("indiceInvertidoPar: vector vacío da índice vacío") {
+    assert(indiceInvertidoPar(Vector.empty).isEmpty)
+  }
+
+  test("indiceInvertidoPar: una sola huella queda en la posición cero") {
+    val hs: Vector[Huella] = Vector(Set(Vector("sol"), Vector("luna")))
+
+    assert(indiceInvertidoPar(hs) == Map(
+      Vector("sol") -> Set(0),
+      Vector("luna") -> Set(0)
+    ))
+  }
+
+  test("indiceInvertidoPar: une las posiciones de un fragmento compartido") {
+    val hs: Vector[Huella] = Vector(
+      Set(Vector("mar"), Vector("arena")),
+      Set(Vector("mar"), Vector("ola"))
+    )
+
+    assert(indiceInvertidoPar(hs) == Map(
+      Vector("mar") -> Set(0, 1),
+      Vector("arena") -> Set(0),
+      Vector("ola") -> Set(1)
+    ))
+  }
+
+  test("indiceInvertidoPar: desplaza las posiciones cuando hay tres huellas") {
+    val hs: Vector[Huella] = Vector(
+      Set(Vector("rojo")),
+      Set(Vector("verde")),
+      Set(Vector("azul"))
+    )
+
+    assert(indiceInvertidoPar(hs) == Map(
+      Vector("rojo") -> Set(0),
+      Vector("verde") -> Set(1),
+      Vector("azul") -> Set(2)
+    ))
+  }
+
+  test("indiceInvertidoPar: conserva las posiciones de las huellas tras una vacía") {
+    val hs: Vector[Huella] = Vector(
+      Set.empty,
+      Set(Vector("cafe")),
+      Set.empty,
+      Set(Vector("cafe"), Vector("leche"))
+    )
+
+    assert(indiceInvertidoPar(hs) == Map(
+      Vector("cafe") -> Set(1, 3),
+      Vector("leche") -> Set(3)
+    ))
+  }
+
+  // DetectarDirectoPar -------------------------------------------------------------------
+
+
+  test("detectarDirectoPar: corpus vacío da ranking vacío") {
+    assert(detectarDirectoPar(Vector.empty, 2, 0.0, 5, 1).isEmpty)
+  }
+
+  test("detectarDirectoPar: incluye una similitud igual al umbral") {
+    val c: Corpus = Vector(
+      ("d0", Vector("cielo", "azul")),
+      ("d1", Vector("cielo", "azul", "claro")),
+      ("d2", Vector("mar", "tranquilo"))
+    )
+
+    assert(detectarDirectoPar(c, 2, 0.5, 5, 1) == Vector((0, 1, 0.5)))
+  }
+
+  test("detectarDirectoPar: ordena el ranking y respeta el tope p") {
+    val c: Corpus = Vector(
+      ("d0", Vector("sol", "luna", "rio")),
+      ("d1", Vector("sol", "luna", "mar")),
+      ("d2", Vector("sol", "luna", "mar"))
+    )
+
+    val esperado: Vector[Medicion] = Vector((1, 2, 1.0), (0, 1, 1.0 / 3.0))
+
+    assert(detectarDirectoPar(c, 2, 0.3, 2, 1) == esperado)
+  }
+
+  test("detectarDirectoPar: con umbral cero incluye parejas sin coincidencias") {
+    val c: Corpus = Vector(
+      ("d0", Vector("pan", "integral")),
+      ("d1", Vector("pan", "integral")),
+      ("d2", Vector("leche", "fria"))
+    )
+
+    val esperado: Vector[Medicion] = Vector((0, 1, 1.0), (0, 2, 0.0), (1, 2, 0.0))
+
+    assert(detectarDirectoPar(c, 2, 0.0, 5, 2) == esperado)
+  }
+
+  test("detectarDirectoPar: con dos cortes distintos coincide con la versión secuencial") {
+    val c: Corpus = Vector(
+      ("d0", Vector("gato", "negro", "duerme")),
+      ("d1", Vector("gato", "negro", "corre")),
+      ("d2", Vector("perro", "blanco", "corre")),
+      ("d3", Vector("perro", "blanco", "duerme"))
+    )
+
+    val esperado = detectarDirecto(c, 2, 0.2, 5)
+
+    assert(detectarDirectoPar(c, 2, 0.2, 5, 1) == esperado)
+    assert(detectarDirectoPar(c, 2, 0.2, 5, 100) == esperado)
+  }
+
+  // DetectarConIndicePar -------------------------------------------------------------------
 
 }
