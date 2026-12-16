@@ -76,7 +76,7 @@ object SimilitudPar {
   /** La solución directa, con las huellas y las comparaciones en paralelo. */
   def detectarDirectoPar(c: Corpus, k: Int, umbral: Double, p: Int,
                          corte: Int): Vector[Medicion] = {
-    val hs = huellas(c, k)
+    val hs = huellasPar(c, k)
     val ps = parejas(c.length)
     val mediciones = similitudesPar(hs, ps, corte)
     ranking(mediciones, umbral, p)
