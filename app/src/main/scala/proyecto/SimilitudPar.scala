@@ -87,7 +87,9 @@ object SimilitudPar {
                            corte: Int): Vector[Medicion] = {
     val hs = huellasPar(c,k)
     val idx = indiceInvertidoPar(hs)
-    val candidatas = parejasCandidatas(idx);
+    val candidatas =
+      if (umbral == 0.0) parejas(c.length)
+      else parejasCandidatas(idx)
     val sims = similitudesPar(hs, candidatas, corte)
     ranking(sims, umbral, p)
   }

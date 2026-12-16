@@ -1,131 +1,104 @@
-# Algoritmo Factorial con Recursión de Cola
+# Informe de proceso — Similitud entre documentos
 
-## Definición del Algoritmo
+¿Cuánto se parecen dos frases que empiezan igual y terminan en lugares distintos? Para seguir las cuentas usamos los tres textos del primer ejemplo del proyecto. Tomamos tres palabras seguidas cada vez, es decir, $k=3$.
 
-```Scala
-def factorial(n: Int): BigInt = {
-  @annotation.tailrec
-  def loop(x: Int, acumulador: BigInt): BigInt = {
-    if (x <= 1) acumulador
-    else loop(x - 1, acumulador * x)
-  }
-  loop(n, 1)
-}
-```
+| Posición | Texto |
+|---:|---|
+| 0 | el gato duerme en el sofa |
+| 1 | el gato duerme en la alfombra |
+| 2 | la lluvia moja el parque |
 
-* La función `factorial` calcula el factorial de un número `n` utilizando **recursión de cola**.
-* La función interna `loop` es la que hace la recursión:
+## 1. De la frase a los fragmentos
 
-  * Recibe dos parámetros:
+Si escribimos `¡El gato duerme, en el sofa!`, `normalizar` pasa las mayúsculas a minúsculas. Con `map` revisamos cada carácter y cambiamos los signos por espacios. Al separar las palabras, `filter` quita las entradas vacías que quedaron al comienzo, entre dos espacios o al final.
 
-    * `x`: el valor actual decreciente hasta llegar a 1.
-    * `acumulador`: donde se guarda el resultado parcial en cada paso.
-* El decorador `@annotation.tailrec` obliga a que la función sea optimizada como recursión de cola, es decir, **no se acumulan llamados en la pila**.
+### Llamados de `fragmentos`
 
-## Explicación paso a paso
+Para leer la pila llamamos A a «el gato duerme», B a «gato duerme en», C a «duerme en el» y D a «en el sofa». La auxiliar `aux` recibe lo que falta por leer y lo que ya guardamos.
 
-### Caso base
+| Paso | Palabras que recibe | Fragmentos guardados al entrar | Qué hace |
+|---:|---|---|---|
+| 0 | el gato duerme en el sofa | [] | Guarda A y quita «el» |
+| 1 | gato duerme en el sofa | [A] | Guarda B y quita «gato» |
+| 2 | duerme en el sofa | [A, B] | Guarda C y quita «duerme» |
+| 3 | en el sofa | [A, B, C] | Guarda D y quita «en» |
+| 4 | el sofa | [A, B, C, D] | Devuelve lo guardado |
 
-```Scala
-if (x <= 1) acumulador
-```
+¿Por qué quitamos una sola palabra si acabamos de tomar tres? Si quitáramos las tres, el siguiente grupo empezaría en «en» y perderíamos B y C.
 
-Cuando `x` llega a `1`, la función retorna directamente el valor acumulado, evitando más llamadas.
-
-### Caso recursivo
-
-```Scala
-loop(x - 1, acumulador * x)
-```
-
-En cada llamada:
-
-* Se reduce el valor de `x` en 1.
-* Se multiplica el acumulador por `x` y se pasa a la siguiente iteración.
-* Como es recursión de cola, la llamada recursiva es la **última instrucción** en ejecutarse, lo que permite a Scala optimizar la pila.
-
----
-
-## Llamados de pila en recursión de cola
-
-Ejemplo:
-
-```Scala
-factorial(5)
-```
-
-### Paso 1: Llamada inicial
-
-```Scala
-loop(5, 1)
-```
-
-### Paso 2: Primera iteración
-
-```Scala
-loop(4, 5)   // acumulador = 1 * 5
-```
-
-### Paso 3: Segunda iteración
-
-```Scala
-loop(3, 20)  // acumulador = 5 * 4
-```
-
-### Paso 4: Tercera iteración
-
-```Scala
-loop(2, 60)  // acumulador = 20 * 3
-```
-
-### Paso 5: Cuarta iteración
-
-```Scala
-loop(1, 120) // acumulador = 60 * 2
-```
-
-### Paso 6: Caso base
-
-```Scala
-return 120
-```
-
----
-
-## Diferencia con recursión normal
-
-* En **recursión normal** cada llamada queda en la pila esperando a que termine la siguiente, lo que puede causar desbordamiento si `n` es muy grande.
-* En **recursión de cola**, el compilador transforma el proceso en un **bucle optimizado**, por lo que no se guarda cada llamada en la pila y el algoritmo puede ejecutarse para valores muy grandes sin problema.
-
----
-
-## Ejemplo de uso
-
-```Scala
-val resultado = factorial(5)
-println(resultado)  // 120
-```
-
-El resultado de `factorial(5)` es `120`.
-
-
-## Diagrama de llamados de pila con recursión de cola
+### Pila de llamadas
 
 ```mermaid
-sequenceDiagram
-    participant Main as factorial(5)
-    participant L1 as loop(5, 1)
-    participant L2 as loop(4, 5)
-    participant L3 as loop(3, 20)
-    participant L4 as loop(2, 60)
-    participant L5 as loop(1, 120)
-
-    Main->>L1: llamada inicial
-    L1->>L2: tail call con (4, 5)
-    L2->>L3: tail call con (3, 20)
-    L3->>L4: tail call con (2, 60)
-    L4->>L5: tail call con (1, 120)
-    L5-->>Main: return 120
+flowchart TD
+ F["fragmentos espera el resultado"] --> A["aux con 6 palabras y []"]
+ A --> B["aux con 5 palabras y [A]"]
+ B --> C["aux con 4 palabras y [A, B]"]
+ C --> D["aux con 3 palabras y [A, B, C]"]
+ D --> E["aux con 2 palabras y [A, B, C, D]"]
+ E --> R["fragmentos devuelve [A, B, C, D]"]
 ```
 
+Cada flecha entre llamados de `aux` reemplaza los datos del paso anterior. Al regresar ya tenemos la respuesta completa. Por eso la recursión es de cola y basta un espacio en la pila para la auxiliar.
 
+## 2. Qué tienen en común los textos
+
+`huella` convierte los grupos en un conjunto. Si «el gato duerme» apareciera dos veces en el primer documento, contaría una sola vez. Con `huellas` aplicamos esa operación a cada fila mediante `map` y conservamos su posición.
+
+| Posición | Fragmentos de la huella |
+|---:|---|
+| 0 | A, B, C, D |
+| 1 | A, B, «duerme en la», «en la alfombra» |
+| 2 | «la lluvia moja», «lluvia moja el», «moja el parque» |
+
+`parejas(3)` toma primero el 0 y lo acompaña con 1 y 2. Al llegar al 1 solo queda el 2. Con `similitudes` usamos `map` para añadir a cada pareja el valor que calcula `jaccard`.
+
+| Pareja | Grupos comunes | Grupos distintos entre ambos | Similitud |
+|---|---:|---:|---:|
+| (0, 1) | 2 | 6 | $2/6=1/3$ |
+| (0, 2) | 0 | 7 | 0 |
+| (1, 2) | 0 | 7 | 0 |
+
+## 3. Cómo evitamos dos comparaciones
+
+En `indiceInvertido` anotamos junto a cada grupo la posición de donde salió. Para A tenemos `(A, 0)` y `(A, 1)`. Con `groupBy` reunimos las entradas que tienen la misma primera parte. Así podemos buscar A y encontrar directamente el conjunto `{0, 1}`.
+
+Al consultar B obtenemos los mismos dos números. Los demás grupos apuntan a un solo texto. En `parejasCandidatas`, `flatMap` reúne las parejas de todas las entradas y `distinct` deja una sola copia de `(0, 1)`.
+
+Con un umbral de $0.2$ y un máximo de cinco resultados, `ranking` descarta los dos ceros de la tabla. Por el camino del índice solo llega la primera fila. En ambos casos devolvemos una pareja aunque haya espacio para cinco.
+
+## 4. Los mismos pasos en paralelo
+
+`huellasPar` deja el texto 0 a la izquierda y los textos 1 y 2 a la derecha. Podemos empezar por cualquiera de los dos lados. Al reunirlos ponemos primero la izquierda para conservar las posiciones.
+
+En `indiceInvertidoPar` el segundo lado empieza a contar desde cero. Por ejemplo, A aparece en la posición local 0 de esa mitad. Le sumamos 1 porque hay un documento antes del corte. Al recorrer el mapa derecho con `foldLeft`, `fusionar` toma lo reunido hasta ese momento y agrega las posiciones de cada entrada. Para A junta $\{0\}$ con $\{1\}$.
+
+### Pila de `similitudesPar` con corte 2
+
+Llamamos P, Q y R a las parejas de la tabla, en ese orden. El llamado inicial recibe tres. La derecha recibe dos y vuelve a dividirse porque el programa se detiene cuando hay **menos** parejas que el corte o queda a lo sumo una.
+
+```mermaid
+flowchart TD
+ A["P, Q, R"] --> B["P"]
+ A --> C["Q, R"]
+ C --> D["Q"]
+ C --> E["R"]
+ D --> F["Reunimos Q y R"]
+ E --> F
+ B --> G["Reunimos P con Q y R"]
+ F --> G
+```
+
+En la tabla escribimos primero el llamado que espera y al final el que está trabajando. Mostramos un orden posible. Las dos ramas pueden terminar en otro orden.
+
+| Paso | Camino de llamadas | Qué queda pendiente |
+|---:|---|---|
+| 1 | [P,Q,R] | Reunir la izquierda y la derecha |
+| 2 | [P,Q,R] → [P] | Guardamos la respuesta de P con $1/3$ y esperamos la derecha |
+| 3 | [P,Q,R] → [Q,R] | Reunir Q con R |
+| 4 | [P,Q,R] → [Q,R] → [Q] | Q devuelve 0 y falta R |
+| 5 | [P,Q,R] → [Q,R] → [R] | R devuelve 0 |
+| 6 | [P,Q,R] → [Q,R] | Entregamos las dos mediciones de la derecha |
+| 7 | [P,Q,R] | Ponemos P delante de Q y R |
+| 8 | Vacía | El resultado pasa a `ranking` |
+
+A diferencia de `aux`, aquí sí queda una operación al volver de cada división. Hay que juntar dos respuestas. En `detectarDirectoPar` hacemos todo el recorrido de la tabla. En `detectarConIndicePar` solo llega P y resolvemos el cálculo en el primer llamado.

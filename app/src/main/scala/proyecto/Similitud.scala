@@ -74,7 +74,7 @@ object Similitud {
   def normalizar(texto: String): Vector[String] = {
     val minusculas = texto.toLowerCase
     val textoFiltrado = minusculas.map(c =>
-      if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) c
+      if (c.isLetterOrDigit) c
       else ' ')
     textoFiltrado.split(" ").filter(palabra => !palabra.isEmpty).toVector
   }

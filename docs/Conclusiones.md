@@ -1,16 +1,7 @@
-# Conclusiones
+# Conclusiones — Similitud entre documentos
 
-Reemplace el contenido de este archivo por las conclusiones de su equipo.
+Al ver que de 1 225 parejas quedaban apenas 125, esperábamos que el índice nos ahorrara tiempo. Con 50 documentos ocurrió lo contrario. Nos demoramos más en anotar dónde aparecía cada fragmento que en comparar todas las parejas. Al repetir la prueba con 400 textos entendimos cuándo se justifica ese trabajo. Las comparaciones crecieron mucho más rápido que la cantidad de textos que debíamos leer.
 
-Lo que se espera aquí no es un resumen de lo que ya dicen los otros tres
-informes. Son las cosas que el equipo aprendió haciendo el proyecto y que no
-estaban en el enunciado:
+También nos llamó la atención que el camino más rápido fuera comparar las 79 800 parejas en paralelo. Tardamos cerca de 259 ms, mientras que al repartir la solución con índice necesitamos 375 ms. Si volviéramos a empezar, guardaríamos la posición original de cada documento desde el momento en que dividimos la colección. Así evitaríamos recorrer la mitad derecha para corregir sus números. Queda por medir cuánto ahorraríamos con ese cambio.
 
-- Qué resultó distinto de lo que esperaban antes de medir.
-- Qué decisión de diseño cambiarían si volvieran a empezar.
-- Dónde está, a su juicio, el límite de esta solución: con qué tamaño de corpus
-  dejaría de servir, y qué habría que cambiar para pasar de ahí.
-- Qué quedó sin resolver.
-
-Dos o tres párrafos bastan. Una conclusión que vale es la que alguien que no
-hizo el proyecto puede leer y aprender algo.
+Hay una dificultad que todavía comparten los dos caminos. Cuando usamos 20 palabras distintas y grupos de tres, las 4 950 parejas pasaron el filtro. En ese caso, además de guardar el índice, terminamos preparando la lista completa. Con 4 000 documentos esa lista tendría 7 998 000 entradas. Solo medimos hasta 400, así que aún no sabemos en qué tamaño se agotaría la memoria del equipo. Para averiguarlo probaríamos a comparar por partes y conservar de cada una únicamente las 20 mejores parejas. Una que ya tiene 20 por delante en su propia parte tampoco puede quedar entre las primeras 20 del total si usamos el mismo orden para los empates.
