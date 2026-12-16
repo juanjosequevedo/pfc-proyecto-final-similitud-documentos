@@ -17,7 +17,12 @@ import Similitud._
 object SimilitudPar {
 
   /** Resume las dos mitades del corpus en paralelo. */
-  def huellasPar(c: Corpus, k: Int): Vector[Huella] = ???
+  def huellasPar(c: Corpus, k: Int): Vector[Huella] = {
+    val m = c.length / 2
+    val (izq, der) = c.splitAt(m)
+    val (hIzq, hDer) = parallel(huellas(izq, k), huellas(der, k))
+    hIzq ++ hDer
+  }
 
   /**
    * Dividir y vencer sobre el vector de parejas: por debajo de `corte` se
@@ -25,13 +30,31 @@ object SimilitudPar {
    * calculan en paralelo. El orden de las mediciones es el de `ps`.
    */
   def similitudesPar(hs: Vector[Huella], ps: Vector[Pareja],
-                     corte: Int): Vector[Medicion] = ???
+                     corte: Int): Vector[Medicion] = {
+    if (ps.length < corte || ps.length <= 1) {
+      similitudes(hs, ps)
+    } else {
+      val m = ps.length / 2
+      val (izq, der) = ps.splitAt(m)
+      val (sIzq, sDer) = parallel(
+        similitudesPar(hs, izq, corte),
+        similitudesPar(hs, der, corte)
+      )
+      sIzq ++ sDer
+    }
+  }
 
   /**
    * Une dos índices. Cuando un fragmento está en los dos, el conjunto
    * resultante es la unión de los dos conjuntos de documentos.
    */
-  def fusionar(i1: Indice, i2: Indice): Indice = ???
+  def fusionar(i1: Indice, i2: Indice): Indice = {
+    i2.foldLeft(i1) { (acc, entrada) =>
+      val (frag, docs2) = entrada
+      val docs1 = acc.getOrElse(frag, Set.empty[Int])
+      acc.updated(frag, docs1 ++ docs2)
+    }
+  }
 
   /**
    * Construye el índice de cada mitad en paralelo y los fusiona.
