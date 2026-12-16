@@ -48,5 +48,11 @@ object SimilitudPar {
 
   /** La solución con índice, con las tres etapas en paralelo. */
   def detectarConIndicePar(c: Corpus, k: Int, umbral: Double, p: Int,
-                           corte: Int): Vector[Medicion] = ???
+                           corte: Int): Vector[Medicion] = {
+    val hs = huellasPar(c,k)
+    val idx = indiceInvertidoPar(hs)
+    val candidatas = parejasCandidatas(idx);
+    val sims = similitudesPar(hs, candidatas, corte)
+    ranking(sims, umbral, p)
+  }
 }
